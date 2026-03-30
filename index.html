@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OHS Report Builder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js"></script>
+<style>
+/* ─────────────────────────────────────────────
+   RESET & ROOT
+───────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+:root {
+  --navy:   #1a2744;
+  --navy2:  #243358;
+  --gold:   #c8a84b;
+  --goldf:  #e8c96a;
+  --bg:     #f0f2f5;
+  --card:   #ffffff;
+  --border: #d0d5e0;
+  --text:   #1e2535;
+  --muted:  #6b7490;
+  --red:    #c0392b;
+  --green:  #27ae60;
+  --blue:   #2b579a;
+  --accent: #e8ecf5;
+  --bar-h:  62px;
+}
+/* ─────────────────────────────────────────────
+   PAGE SHELL — center everything at phone width
+───────────────────────────────────────────── */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: #e8eaed;
+  color: var(--text);
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+/* phone-width shell — everything lives inside this */
+.shell {
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--bg);
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─────────────────────────────────────────────
+HEADER
+───────────────────────────────────────────── */
+.app-header {
+position: sticky; top: 0; z-index: 100;
+background: #1a2744;
+display: flex; align-items: center; gap: 10px;
+padding: 0 14px;
+height: 52px;
+box-shadow: 0 2px 10px rgba(0,0,0,.4);
+width: 100%;
+}
+.app-header .icon {
+width: 32px; height: 32px; flex-shrink: 0;
+background: var(–gold); border-radius: 7px;
+display: flex; align-items: center; justify-content: center;
+font-size: 17px;
+}
+.app-header h1 {
+font-size: 15px; font-weight: 700; color: #fff;
+flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hdr-sub {
+font-size: 10px; color: #9ba8c8; margin-top: 1px;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hdr-btns { display: none; gap: 8px; flex-shrink: 0; }
+.hdr-btn {
+display: inline-flex; align-items: center; gap: 6px;
+padding: 8px 16px; border-radius: 8px; border: none;
+font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.hdr-btn.word  { background: var(–blue); color: #fff; }
+.hdr-btn.pdf   { background: var(–red);  color: #fff; }
+.hdr-btn.clear { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.2); }
+.hdr-btn:hover { filter: brightness(1.1); }
+
+/* ─────────────────────────────────────────────
+HORIZONTAL SECTION NAV (scrollable)
+───────────────────────────────────────────── */
+.section-nav {
+position: sticky; top: 52px; z-index: 90;
+background: var(–navy2);
+display: flex;
+overflow-x: auto; overflow-y: hidden;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
+border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.section-nav::-webkit-scrollbar { display: none; }
+.snav-btn {
+flex-shrink: 0;
+background: none; border: none;
+color: #8899bb;
+font-size: 12px; font-weight: 600;
+padding: 10px 14px;
+cursor: pointer;
+border-bottom: 2px solid transparent;
+white-space: nowrap;
+transition: color .15s, border-color .15s;
+}
+.snav-btn.active { color: var(–goldf); border-bottom-color: var(–gold); }
+
+/* ─────────────────────────────────────────────
+MAIN CONTENT
+───────────────────────────────────────────── */
+.content {
+padding: 12px 12px 4px;
+width: 100%;
+flex: 1;
+}
+
+/* ─────────────────────────────────────────────
+ACCORDION CARDS
+───────────────────────────────────────────── */
+.section-card {
+background: var(–card);
+border-radius: 12px;
+border: 1px solid var(–border);
+margin-bottom: 10px;
+overflow: hidden;
+box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+.section-toggle {
+width: 100%; background: var(–navy);
+display: flex; align-items: center; gap: 10px;
+padding: 13px 14px;
+border: none; cursor: pointer; text-align: left;
+}
+.section-toggle:active { opacity: .85; }
+.sec-num {
+width: 26px; height: 26px; border-radius: 50%;
+background: var(–gold); color: var(–navy);
+font-weight: 800; font-size: 12px; flex-shrink: 0;
+display: flex; align-items: center; justify-content: center;
+}
+.sec-title { flex: 1; }
+.sec-title h2 { font-size: 14px; font-weight: 700; color: #fff; }
+.sec-title p  { font-size: 10px; color: #9ba8c8; margin-top: 2px; }
+.sec-chevron  { font-size: 11px; color: #9ba8c8; transition: transform .25s; flex-shrink: 0; }
+.section-card.open .sec-chevron { transform: rotate(180deg); }
+
+.section-body { display: none; padding: 14px 12px 16px; }
+.section-card.open .section-body { display: block; }
+
+/* ─────────────────────────────────────────────
+FORM FIELDS
+KEY RULES FOR MOBILE:
+
+- font-size: 16px stops iOS zoom on focus
+- -webkit-appearance: none for consistent iOS render
+- touch-action: manipulation removes 300ms delay
+- position: relative + z-index: 1 fixes stacking issues
+  ───────────────────────────────────────────── */
+  .row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .5px;
+  color: var(–muted);
+  }
+  .field input,
+  .field textarea,
+  .field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, ‘Segoe UI’, Roboto, Arial, sans-serif;
+  font-size: 16px;
+  color: var(–text);
+  background: #fff;
+  border: 1.5px solid var(–border);
+  border-radius: 9px;
+  padding: 11px 12px;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  touch-action: manipulation;
+  resize: vertical;
+  transition: border-color .15s, box-shadow .15s;
+  /* prevent overflow clipping the input */
+  overflow: visible;
+  }
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+  outline: none;
+  border-color: var(–navy);
+  box-shadow: 0 0 0 3px rgba(26,39,68,.1);
+  position: relative;
+  z-index: 2;
+  }
+  .field select {
+  background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘10’ height=‘6’%3E%3Cpath fill=’%236b7490’ d=‘M5 6L0 0h10z’/%3E%3C/svg%3E”);
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  padding-right: 34px;
+  }
+  .field textarea       { min-height: 96px; }
+  .field textarea.tall  { min-height: 130px; }
+  .field textarea.xtall { min-height: 170px; }
+
+/* single column always — no breakpoint grids */
+
+/* ─────────────────────────────────────────────
+SUB-SECTION CARDS (inside section 3)
+───────────────────────────────────────────── */
+.sub-card {
+border: 1.5px solid var(–accent);
+border-radius: 10px;
+padding: 12px 12px 14px;
+background: #f8f9fc;
+margin-bottom: 10px;
+}
+.sub-card h3 {
+font-size: 11px; font-weight: 700;
+text-transform: uppercase; letter-spacing: .6px;
+color: var(–navy); margin-bottom: 12px;
+display: flex; align-items: center; gap: 7px;
+}
+.sub-card h3::before {
+content: ‘’; display: block;
+width: 3px; height: 13px;
+background: var(–gold); border-radius: 2px; flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────
+CITATIONS
+───────────────────────────────────────────── */
+.cit-item {
+display: grid;
+grid-template-columns: 26px 1fr;
+gap: 8px;
+align-items: start;
+margin-bottom: 12px;
+}
+.cit-num {
+width: 26px; height: 26px; border-radius: 50%;
+background: var(–navy); color: #fff;
+font-size: 11px; font-weight: 700;
+display: flex; align-items: center; justify-content: center;
+margin-top: 9px; flex-shrink: 0;
+}
+.cit-fields { display: flex; flex-direction: column; gap: 8px; }
+.btn-remove-cit {
+background: #fff0f0; color: var(–red);
+border: 1px solid #f5c6c6; border-radius: 7px;
+padding: 8px 14px; font-size: 14px; font-weight: 600;
+cursor: pointer; align-self: flex-start; margin-top: 2px;
+}
+.btn-add-cit {
+width: 100%; background: var(–accent); color: var(–navy);
+border: 1.5px dashed var(–border); border-radius: 9px;
+padding: 13px; font-size: 15px; font-weight: 600;
+cursor: pointer; margin-top: 6px; touch-action: manipulation;
+}
+.btn-add-cit:active { background: #dde2f0; }
+
+/* ─────────────────────────────────────────────
+BOTTOM ACTION BAR  (always visible on mobile)
+───────────────────────────────────────────── */
+.action-bar {
+position: sticky;
+bottom: 0;
+z-index: 100;
+height: calc(var(–bar-h) + env(safe-area-inset-bottom, 0px));
+padding-bottom: env(safe-area-inset-bottom, 0px);
+background: var(–navy);
+border-top: 1px solid rgba(255,255,255,.1);
+display: flex; align-items: stretch;
+width: 100%;
+}
+.ab-btn {
+flex: 1;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+gap: 3px;
+background: none; border: none;
+font-size: 10px; font-weight: 700;
+text-transform: uppercase; letter-spacing: .4px;
+cursor: pointer;
+touch-action: manipulation;
+transition: background .12s;
+}
+.ab-btn:active { background: rgba(255,255,255,.1); }
+.ab-icon { font-size: 21px; line-height: 1; }
+.ab-btn.word  { color: #80aadd; }
+.ab-btn.pdf   { color: #e08878; }
+.ab-btn.clear { color: #8899bb; }
+.ab-sep { width: 1px; background: rgba(255,255,255,.08); margin: 10px 0; }
+
+/* ─────────────────────────────────────────────
+TOAST NOTIFICATION
+───────────────────────────────────────────── */
+#toast {
+position: sticky;
+bottom: calc(var(–bar-h) + env(safe-area-inset-bottom, 0px) + 10px);
+left: 12px; right: 12px;
+margin: 0 12px;
+background: var(–navy2); color: #fff;
+padding: 12px 16px; border-radius: 10px;
+font-size: 14px; font-weight: 600;
+box-shadow: 0 4px 20px rgba(0,0,0,.35);
+display: flex; align-items: center; gap: 10px;
+z-index: 999;
+opacity: 0; pointer-events: none;
+transform: translateY(8px);
+transition: opacity .25s, transform .25s;
+}
+#toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+#toast.ok   { background: var(–green); }
+#toast.err  { background: var(–red); }
+
+/* desktop: shell centers itself, no other changes needed */
+
+/* ─────────────────────────────────────────────
+PRINT
+───────────────────────────────────────────── */
+@media print {
+.app-header, .section-nav, .action-bar { display: none !important; }
+body { padding: 0; background: white; }
+.section-card { break-inside: avoid; box-shadow: none; border: none; }
+.section-body { display: block !important; }
+.section-toggle { display: none; }
+}
+</style>
+
+</head>
+<body>
+<div class="shell">
+
+<!-- HEADER -->
+
+<header class="app-header">
+  <div class="icon">⚖️</div>
+  <div style="flex:1;min-width:0;">
+    <h1>OHS Report Builder</h1>
+    <div class="hdr-sub">Expert Opinion Report</div>
+  </div>
+  <div class="hdr-btns">
+    <button class="hdr-btn clear" onclick="clearAll()">🗑 Clear</button>
+    <button class="hdr-btn word"  onclick="generateWord()">📄 Word</button>
+    <button class="hdr-btn pdf"   onclick="generatePDF()">🖨 PDF</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     SECTION NAV
+══════════════════════════════════════════ -->
+
+<nav class="section-nav" id="snav">
+  <button class="snav-btn active" onclick="jumpTo('s-meta',this)">ℹ Info</button>
+  <button class="snav-btn" onclick="jumpTo('s-1',this)">1 · Summary</button>
+  <button class="snav-btn" onclick="jumpTo('s-2',this)">2 · Background</button>
+  <button class="snav-btn" onclick="jumpTo('s-3',this)">3 · Analysis</button>
+  <button class="snav-btn" onclick="jumpTo('s-4',this)">4 · Opinion</button>
+  <button class="snav-btn" onclick="jumpTo('s-5',this)">5 · Citations</button>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     CONTENT
+══════════════════════════════════════════ -->
+
+<div class="content">
+
+  <!-- REPORT INFO -->
+
+  <div class="section-card open" id="s-meta">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">✦</div>
+      <div class="sec-title"><h2>Report Information</h2><p>Consultant, client &amp; case details</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+      <div class="row">
+        <div class="field"><label>Consultant Name</label><input id="m-consultant" type="text" autocomplete="name" placeholder="e.g. John A. Smith, CSP"></div>
+        <div class="field"><label>Title / Credentials</label><input id="m-title" type="text" placeholder="e.g. Certified Safety Professional"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Consulting Firm</label><input id="m-firm" type="text" autocomplete="organization" placeholder="Firm name"></div>
+        <div class="field"><label>Report Date</label><input id="m-date" type="date"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Law Firm (Recipient)</label><input id="m-lawfirm" type="text" placeholder="e.g. Johnson &amp; Davis LLP"></div>
+        <div class="field"><label>Retaining Attorney</label><input id="m-attorney" type="text" placeholder="e.g. Sarah L. Johnson, Esq."></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Contracting Company</label><input id="m-client" type="text" placeholder="Client company name"></div>
+        <div class="field"><label>Case / Matter Number</label><input id="m-case" type="text" placeholder="Case reference number"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Claimant / Injured Party</label><input id="m-claimant" type="text" placeholder="Full name"></div>
+        <div class="field"><label>Incident Date</label><input id="m-incident-date" type="date"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Incident Location / Facility</label><input id="m-location" type="text" placeholder="Full address or facility name"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 -->
+
+  <div class="section-card open" id="s-1">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">1</div>
+      <div class="sec-title"><h2>Executive Summary</h2><p>Overview of incident, scope of review &amp; key findings</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+      <div class="row">
+        <div class="field"><label>Executive Summary</label>
+          <textarea id="s1-summary" class="xtall" placeholder="Concise overview of the incident, scope of your review, materials reviewed, and high-level findings. Typically 1–3 paragraphs readable by attorneys and judges."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Date of Expert Engagement</label><input id="s1-engaged" type="date"></div>
+        <div class="field"><label>Site Inspection Date(s)</label><input id="s1-inspection" type="text" placeholder="e.g. March 15, 2024"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Materials / Documents Reviewed</label>
+          <textarea id="s1-materials" class="tall" placeholder="OSHA records, medical reports, witness statements, safety manuals, training records, photos, video, etc."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+
+  <div class="section-card open" id="s-2">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">2</div>
+      <div class="sec-title"><h2>Background of Incident</h2><p>Factual narrative of what occurred</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+      <div class="row">
+        <div class="field"><label>Description of the Incident</label>
+          <textarea id="s2-desc" class="xtall" placeholder="Detailed, factual, chronological narrative: who was involved, what task was being performed, how the incident occurred, immediate aftermath, emergency response, and initial findings."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Incident Type / Category</label>
+          <select id="s2-type">
+            <option value="">— Select —</option>
+            <option>Fall from Elevation</option>
+            <option>Struck-By</option>
+            <option>Caught-In / Between</option>
+            <option>Electrical Hazard</option>
+            <option>Chemical / Toxic Exposure</option>
+            <option>Ergonomic / Overexertion</option>
+            <option>Vehicle / Equipment Accident</option>
+            <option>Fire / Explosion</option>
+            <option>Slip / Trip / Fall (Same Level)</option>
+            <option>Machinery / Equipment</option>
+            <option>Confined Space</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Injured Party's Job Title</label><input id="s2-jobtitle" type="text" placeholder="e.g. Warehouse Associate"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Years of Experience</label><input id="s2-experience" type="text" placeholder="e.g. 3 years"></div>
+        <div class="field"><label>Supervisor Present?</label>
+          <select id="s2-supervisor">
+            <option value="">— Select —</option>
+            <option>Yes</option><option>No</option><option>Unknown</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Witness Accounts</label>
+          <textarea id="s2-witnesses" placeholder="Summarize witness statements or note if none present."></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>OSHA / Regulatory Recordkeeping Notes</label>
+          <textarea id="s2-osha-record" placeholder="OSHA 300 log entry, 8-hour report, inspection status, citations issued, etc."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+
+  <div class="section-card open" id="s-3">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">3</div>
+      <div class="sec-title"><h2>Analysis of Incident</h2><p>Expert technical analysis across all factors</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+
+```
+  <div class="sub-card">
+    <h3>3a — Environmental Conditions</h3>
+    <div class="row">
+      <div class="field"><label>Weather</label><input id="s3a-weather" type="text" placeholder="e.g. Partly cloudy, 78°F"></div>
+      <div class="field"><label>Visibility</label><input id="s3a-visibility" type="text" placeholder="Good / Reduced / N/A"></div>
+      <div class="field"><label>Time of Day</label><input id="s3a-time" type="text" placeholder="e.g. 10:45 AM"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Lighting Conditions</label><input id="s3a-lighting" type="text" placeholder="e.g. Adequate artificial"></div>
+      <div class="field"><label>Temperature / Heat Index</label><input id="s3a-temp" type="text" placeholder="e.g. 92°F / HI 105°F"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Environmental Analysis</label>
+        <textarea id="s3a-analysis" class="tall" placeholder="How environmental conditions may have contributed. Reference applicable OSHA standards."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <h3>3b — Facility Conditions</h3>
+    <div class="row">
+      <div class="field"><label>Facility Type</label><input id="s3b-type" type="text" placeholder="e.g. Warehouse, Construction site"></div>
+      <div class="field"><label>Area Within Facility</label><input id="s3b-area" type="text" placeholder="e.g. Loading dock, Aisle 4B"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Facility Conditions Analysis</label>
+        <textarea id="s3b-analysis" class="tall" placeholder="Condition of facility, equipment, surfaces, housekeeping, guarding, signage, and physical hazards observed."></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Physical Evidence / Deficiencies</label>
+        <textarea id="s3b-evidence" placeholder="e.g. Missing machine guard, wet floor without signage, inadequate stair railing height."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <h3>3c — Company Standards / Safety Policies</h3>
+    <div class="row">
+      <div class="field"><label>Policies / Programs Reviewed</label>
+        <textarea id="s3c-policies" placeholder="List specific safety programs, policies, procedures reviewed. Note document version, date, gaps found."></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Policy Compliance Analysis</label>
+        <textarea id="s3c-compliance" class="tall" placeholder="Were policies adequate? Were they followed? How did deviations contribute to the incident?"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Specific Violations / Deficiencies</label>
+        <textarea id="s3c-violations" placeholder="e.g. JSA not completed prior to task; PPE policy not enforced; LOTO procedure not followed."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <h3>3d — OSHA Standards</h3>
+    <div class="row">
+      <div class="field"><label>Applicable OSHA Standards</label>
+        <textarea id="s3d-standards" placeholder="e.g. 29 CFR 1926.502 – Fall Protection&#10;29 CFR 1910.147 – Control of Hazardous Energy&#10;29 CFR 1926.451 – Scaffolding"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>OSHA Compliance Analysis</label>
+        <textarea id="s3d-analysis" class="tall" placeholder="For each applicable standard, was the employer in compliance? How did any violation contribute to the incident?"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>OSHA Citations Issued (if applicable)</label>
+        <textarea id="s3d-citations" placeholder="Citation number, classification (Serious/Willful/Repeat), penalty, abatement status."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <h3>3e — Equipment / Owner's Manual</h3>
+    <div class="row">
+      <div class="field"><label>Equipment / Product</label><input id="s3e-equipment" type="text" placeholder="e.g. Toyota 8FGCU25 Forklift"></div>
+      <div class="field"><label>Manufacturer</label><input id="s3e-manufacturer" type="text" placeholder="Manufacturer name"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Model / Serial Number</label><input id="s3e-model" type="text" placeholder="Model and serial"></div>
+      <div class="field"><label>Year of Manufacture</label><input id="s3e-year" type="text" placeholder="e.g. 2019"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Owner's Manual / Guidelines Reviewed</label>
+        <textarea id="s3e-manual" placeholder="Identify the specific manual, SDS, or manufacturer guidelines reviewed. Note date and version."></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Equipment / Manual Compliance Analysis</label>
+        <textarea id="s3e-analysis" class="tall" placeholder="Was equipment operated, maintained, and inspected per manufacturer specs? Note deviations and how they contributed to the incident."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub-card">
+    <h3>3f — Employee Training Records &amp; Certification</h3>
+    <div class="row">
+      <div class="field"><label>Training Records Reviewed</label>
+        <textarea id="s3f-records" placeholder="New hire orientation, task-specific training, equipment certs, competency assessments, refresher training dates, etc."></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Most Recent Training Date</label><input id="s3f-date" type="text" placeholder="e.g. January 12, 2024"></div>
+      <div class="field"><label>Training Compliance Status</label>
+        <select id="s3f-status">
+          <option value="">— Select —</option>
+          <option>Yes – Training was current</option>
+          <option>No – Training expired/inadequate</option>
+          <option>No Training Record Found</option>
+          <option>Partial – Some training documented</option>
+          <option>Unable to Determine</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Training Analysis</label>
+        <textarea id="s3f-analysis" class="tall" placeholder="Was training adequate for the task performed? Did it meet OSHA requirements and industry best practices? Did deficiencies contribute to the incident?"></textarea>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Training Deficiencies / Gaps</label>
+        <textarea id="s3f-gaps" placeholder="e.g. No documented forklift cert; HAZCOM training expired 14 months prior; no hands-on competency eval; no refresher after prior near-miss."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+
+  <!-- SECTION 4 -->
+
+  <div class="section-card open" id="s-4">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">4</div>
+      <div class="sec-title"><h2>Conclusion / Expert Opinion</h2><p>Professional opinion based on education, training &amp; experience</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+      <div class="row">
+        <div class="field"><label>Expert Opinion &amp; Conclusions</label>
+          <textarea id="s4-opinion" class="xtall" placeholder="State your professional opinion with a reasonable degree of certainty. Address causation question(s) posed by retaining counsel. e.g. 'In my professional opinion, to a reasonable degree of certainty...'"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Root Cause(s) of Incident</label>
+          <textarea id="s4-rootcause" placeholder="1. Failure to provide adequate fall protection&#10;2. Inadequate employee training&#10;3. Non-compliance with 29 CFR 1926.502(d)"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Preventability Statement</label>
+          <textarea id="s4-preventable" placeholder="Was this incident preventable? What steps, if followed, would have prevented it?"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Degree of Certainty</label>
+          <select id="s4-certainty">
+            <option value="">— Select —</option>
+            <option>Reasonable degree of professional certainty</option>
+            <option>Reasonable degree of engineering certainty</option>
+            <option>Reasonable degree of scientific certainty</option>
+            <option>High degree of certainty</option>
+          </select>
+        </div>
+        <div class="field"><label>Opinion Type</label>
+          <select id="s4-optype">
+            <option value="">— Select —</option>
+            <option>Liability Opinion</option>
+            <option>Causation Opinion</option>
+            <option>Both Liability and Causation</option>
+            <option>Standard of Care Opinion</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Certification Statement</label>
+          <textarea id="s4-cert" placeholder="I certify that the opinions expressed in this report are based on my education, training, research, and experience, and that the information provided is accurate and complete to the best of my knowledge. I reserve the right to supplement this report as additional information becomes available."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+
+  <div class="section-card open" id="s-5">
+    <button class="section-toggle" onclick="toggle(this)">
+      <div class="sec-num">5</div>
+      <div class="sec-title"><h2>Citations / References</h2><p>All documents, standards &amp; sources relied upon</p></div>
+      <span class="sec-chevron">▼</span>
+    </button>
+    <div class="section-body">
+      <div id="cit-container"></div>
+      <button class="btn-add-cit" onclick="addCitation()">＋ Add Citation / Reference</button>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ══════════════════════════════════════════
+     BOTTOM ACTION BAR
+══════════════════════════════════════════ -->
+
+<div class="action-bar">
+  <button class="ab-btn word"  onclick="generateWord()"><span class="ab-icon">📄</span>Word</button>
+  <div class="ab-sep"></div>
+  <button class="ab-btn pdf"   onclick="generatePDF()"><span class="ab-icon">🖨</span>PDF</button>
+  <div class="ab-sep"></div>
+  <button class="ab-btn clear" onclick="clearAll()"><span class="ab-icon">🗑</span>Clear</button>
+</div>
+
+<!-- Toast -->
+
+<div id="toast"><span id="toast-icon">⏳</span><span id="toast-msg">Working…</span></div>
+
+<script>
+/* ── Accordion ───────────────────────────────────────────── */
+function toggle(btn) {
+  btn.closest('.section-card').classList.toggle('open');
+}
+
+/* ── Section nav ─────────────────────────────────────────── */
+function jumpTo(id, btn) {
+  document.querySelectorAll('.snav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const card = document.getElementById(id);
+  card.classList.add('open');
+  const offset = 52 + 38 + 8;
+  const top = card.getBoundingClientRect().top + window.pageYOffset - offset;
+  window.scrollTo({ top, behavior: 'smooth' });
+}
+
+/* ── Citations ───────────────────────────────────────────── */
+let citCount = 0;
+function addCitation() {
+  citCount++;
+  const n = citCount;
+  const el = document.createElement('div');
+  el.className = 'cit-item';
+  el.id = 'cit-' + n;
+  el.innerHTML =
+    '<div class="cit-num">' + n + '</div>' +
+    '<div class="cit-fields">' +
+      '<div class="field"><label>Reference / Citation</label>' +
+        '<input id="cit-' + n + '-text" type="text" placeholder="Author, Title, Publication, Year, or OSHA CFR, etc.">' +
+      '</div>' +
+      '<div class="field"><label>Type</label>' +
+        '<input id="cit-' + n + '-type" type="text" placeholder="e.g. OSHA Standard, Expert Report, Training Record">' +
+      '</div>' +
+      '<button class="btn-remove-cit" onclick="removeCit(' + n + ')">✕ Remove</button>' +
+    '</div>';
+  document.getElementById('cit-container').appendChild(el);
+}
+function removeCit(n) {
+  var el = document.getElementById('cit-' + n);
+  if (el) el.remove();
+}
+addCitation(); addCitation(); addCitation();
+
+/* ── Helpers ─────────────────────────────────────────────── */
+function v(id) {
+  var el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function fmtDate(d) {
+  if (!d) return '';
+  var parts = d.split('-');
+  if (parts.length < 3) return d;
+  var months = ['','January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+  return months[parseInt(parts[1])] + ' ' + parseInt(parts[2]) + ', ' + parts[0];
+}
+function gather() {
+  var citations = [];
+  for (var i = 1; i <= citCount; i++) {
+    var t = v('cit-' + i + '-text');
+    if (t) citations.push({ num: citations.length + 1, text: t, type: v('cit-' + i + '-type') });
+  }
+  return {
+    consultant: v('m-consultant'), title: v('m-title'), firm: v('m-firm'),
+    date: fmtDate(v('m-date')) || v('m-date'),
+    lawfirm: v('m-lawfirm'), attorney: v('m-attorney'),
+    client: v('m-client'), caseNum: v('m-case'),
+    claimant: v('m-claimant'),
+    incidentDate: fmtDate(v('m-incident-date')) || v('m-incident-date'),
+    location: v('m-location'),
+    s1: { summary: v('s1-summary'), engaged: fmtDate(v('s1-engaged')), inspection: v('s1-inspection'), materials: v('s1-materials') },
+    s2: { desc: v('s2-desc'), type: v('s2-type'), jobtitle: v('s2-jobtitle'), experience: v('s2-experience'), supervisor: v('s2-supervisor'), witnesses: v('s2-witnesses'), oshaRecord: v('s2-osha-record') },
+    s3a: { weather: v('s3a-weather'), visibility: v('s3a-visibility'), time: v('s3a-time'), lighting: v('s3a-lighting'), temp: v('s3a-temp'), analysis: v('s3a-analysis') },
+    s3b: { type: v('s3b-type'), area: v('s3b-area'), analysis: v('s3b-analysis'), evidence: v('s3b-evidence') },
+    s3c: { policies: v('s3c-policies'), compliance: v('s3c-compliance'), violations: v('s3c-violations') },
+    s3d: { standards: v('s3d-standards'), analysis: v('s3d-analysis'), citations: v('s3d-citations') },
+    s3e: { equipment: v('s3e-equipment'), manufacturer: v('s3e-manufacturer'), model: v('s3e-model'), year: v('s3e-year'), manual: v('s3e-manual'), analysis: v('s3e-analysis') },
+    s3f: { records: v('s3f-records'), date: v('s3f-date'), status: v('s3f-status'), analysis: v('s3f-analysis'), gaps: v('s3f-gaps') },
+    s4: { opinion: v('s4-opinion'), rootcause: v('s4-rootcause'), preventable: v('s4-preventable'), certainty: v('s4-certainty'), optype: v('s4-optype'), cert: v('s4-cert') },
+    citations: citations
+  };
+}
+function clearAll() {
+  if (!confirm('Clear all fields? This cannot be undone.')) return;
+  document.querySelectorAll('input, textarea, select').forEach(function(e) { e.value = ''; });
+}
+
+/* ── Toast ───────────────────────────────────────────────── */
+var toastTimer;
+function toast(msg, type) {
+  type = type || '';
+  var el = document.getElementById('toast');
+  var icons = { ok: '✅', err: '❌', '': '⏳' };
+  document.getElementById('toast-icon').textContent = icons[type] || '⏳';
+  document.getElementById('toast-msg').textContent = msg;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() { el.className = ''; }, 3500);
+}
+
+/* ── PDF ─────────────────────────────────────────────────── */
+function generatePDF() {
+  var d = gather();
+  var w = window.open('', '_blank');
+  if (!w) { toast('Pop-up blocked — allow pop-ups and try again.', 'err'); return; }
+  w.document.write(buildPrintHTML(d));
+  w.document.close();
+  w.focus();
+  setTimeout(function() { w.print(); }, 700);
+}
+function nl2br(s) { return (s || '').replace(/\n/g, '<br>'); }
+function fld(label, val) {
+  if (!val) return '';
+  return '<div class="fb"><div class="fl">' + label + '</div><div class="fv">' + nl2br(val) + '</div></div>';
+}
+function psec(num, title, body) {
+  return '<div class="ps"><div class="ph"><span class="pn">' + num + '</span>' + title + '</div>' + body + '</div>';
+}
+function psub(title, body) { return '<div class="psh">' + title + '</div>' + body; }
+function pg2(a, b) { return '<div class="pg2">' + a + b + '</div>'; }
+function pg3(a, b, c) { return '<div class="pg3">' + a + b + c + '</div>'; }
+
+function buildPrintHTML(d) {
+  return '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+'<title>OHS Expert Report</title>' +
+'<style>' +
+'@page{size:letter;margin:1in}*{box-sizing:border-box}' +
+'body{font-family:"Times New Roman",serif;font-size:12pt;color:#111;line-height:1.55;margin:0}' +
+'h1{font-size:20pt;text-align:center;color:#1a2744;margin-bottom:4pt}' +
+'.sub{text-align:center;font-size:11pt;color:#444;margin-bottom:3pt}' +
+'.conf{text-align:center;font-size:9pt;color:#888;font-style:italic;margin-bottom:18pt}' +
+'table.meta{width:100%;border-collapse:collapse;margin:16pt 0 22pt;font-size:11pt}' +
+'table.meta td{padding:4pt 8pt;border:1pt solid #ccc}' +
+'table.meta td:first-child{font-weight:bold;background:#f0f3f8;width:34%}' +
+'.ps{margin-bottom:22pt;page-break-inside:avoid}' +
+'.ph{font-size:13pt;font-weight:bold;color:#1a2744;border-bottom:2pt solid #c8a84b;padding-bottom:4pt;margin-bottom:12pt;display:flex;align-items:center;gap:10pt}' +
+'.pn{display:inline-flex;align-items:center;justify-content:center;width:24pt;height:24pt;background:#1a2744;color:#fff;border-radius:50%;font-size:10pt;flex-shrink:0}' +
+'.psh{font-size:10pt;font-weight:bold;color:#243358;text-transform:uppercase;letter-spacing:.4pt;border-left:4pt solid #c8a84b;padding-left:8pt;margin:14pt 0 8pt}' +
+'.fb{margin-bottom:9pt}.fl{font-size:9pt;font-weight:bold;text-transform:uppercase;letter-spacing:.4pt;color:#555;margin-bottom:2pt}.fv{font-size:11.5pt}' +
+'.pg2{display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin-bottom:9pt}' +
+'.pg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10pt;margin-bottom:9pt}' +
+'.sig{margin-top:32pt}.sig-line{border-bottom:1pt solid #333;width:260pt;margin-bottom:4pt}' +
+'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+'</style></head><body>' +
+
+‘<h1>EXPERT OPINION REPORT</h1>’ +
+‘<div class="sub">Occupational Health & Safety Analysis</div>’ +
+‘<div class="conf">CONFIDENTIAL — ATTORNEY-CLIENT PRIVILEGE / ATTORNEY WORK PRODUCT</div>’ +
+‘<table class="meta">’ +
+(d.consultant ? ‘<tr><td>Consultant</td><td>’ + d.consultant + (d.title ? ‘, ’ + d.title : ‘’) + ‘</td></tr>’ : ‘’) +
+(d.firm ? ‘<tr><td>Consulting Firm</td><td>’ + d.firm + ‘</td></tr>’ : ‘’) +
+(d.date ? ‘<tr><td>Report Date</td><td>’ + d.date + ‘</td></tr>’ : ‘’) +
+(d.lawfirm ? ‘<tr><td>Submitted To</td><td>’ + d.lawfirm + (d.attorney ? ’ — Attn: ’ + d.attorney : ‘’) + ‘</td></tr>’ : ‘’) +
+(d.client ? ‘<tr><td>Contracting Client</td><td>’ + d.client + ‘</td></tr>’ : ‘’) +
+(d.caseNum ? ‘<tr><td>Case / Matter No.</td><td>’ + d.caseNum + ‘</td></tr>’ : ‘’) +
+(d.claimant ? ‘<tr><td>Claimant</td><td>’ + d.claimant + ‘</td></tr>’ : ‘’) +
+(d.incidentDate ? ‘<tr><td>Incident Date</td><td>’ + d.incidentDate + ‘</td></tr>’ : ‘’) +
+(d.location ? ‘<tr><td>Incident Location</td><td>’ + d.location + ‘</td></tr>’ : ‘’) +
+‘</table>’ +
+psec(‘I.’, ‘EXECUTIVE SUMMARY’,
+fld(’’, d.s1.summary) +
+pg2(fld(‘Date of Expert Engagement’, d.s1.engaged), fld(‘Site Inspection Date(s)’, d.s1.inspection)) +
+fld(‘Materials / Documents Reviewed’, d.s1.materials)) +
+psec(‘II.’, ‘BACKGROUND OF INCIDENT’,
+fld(’’, d.s2.desc) +
+pg2(fld(‘Incident Type’, d.s2.type), fld(‘Job Title’, d.s2.jobtitle)) +
+pg2(fld(‘Years of Experience’, d.s2.experience), fld(‘Supervisor Present’, d.s2.supervisor)) +
+fld(‘Witness Accounts’, d.s2.witnesses) +
+fld(‘OSHA / Regulatory Recordkeeping’, d.s2.oshaRecord)) +
+psec(‘III.’, ‘ANALYSIS OF INCIDENT’,
+psub(‘A. Environmental Conditions’,
+pg3(fld(‘Weather’, d.s3a.weather), fld(‘Visibility’, d.s3a.visibility), fld(‘Time of Day’, d.s3a.time)) +
+pg2(fld(‘Lighting’, d.s3a.lighting), fld(‘Temperature / Heat Index’, d.s3a.temp)) +
+fld(‘Environmental Analysis’, d.s3a.analysis)) +
+psub(‘B. Facility Conditions’,
+pg2(fld(‘Facility Type’, d.s3b.type), fld(‘Area of Incident’, d.s3b.area)) +
+fld(‘Facility Conditions Analysis’, d.s3b.analysis) +
+fld(‘Physical Evidence / Deficiencies’, d.s3b.evidence)) +
+psub(‘C. Company Standards / Safety Policies’,
+fld(‘Policies Reviewed’, d.s3c.policies) +
+fld(‘Policy Compliance Analysis’, d.s3c.compliance) +
+fld(‘Specific Violations / Deficiencies’, d.s3c.violations)) +
+psub(‘D. OSHA Standards’,
+fld(‘Applicable OSHA Standards’, d.s3d.standards) +
+fld(‘OSHA Compliance Analysis’, d.s3d.analysis) +
+fld(‘OSHA Citations Issued’, d.s3d.citations)) +
+psub(“E. Equipment / Owner’s Manual”,
+pg2(fld(‘Equipment / Product’, d.s3e.equipment), fld(‘Manufacturer’, d.s3e.manufacturer)) +
+pg2(fld(‘Model / Serial’, d.s3e.model), fld(‘Year’, d.s3e.year)) +
+fld(“Owner’s Manual Reviewed”, d.s3e.manual) +
+fld(‘Equipment Compliance Analysis’, d.s3e.analysis)) +
+psub(‘F. Employee Training Records & Certification’,
+fld(‘Training Records Reviewed’, d.s3f.records) +
+pg2(fld(‘Most Recent Training Date’, d.s3f.date), fld(‘Compliance Status’, d.s3f.status)) +
+fld(‘Training Analysis’, d.s3f.analysis) +
+fld(‘Training Deficiencies / Gaps’, d.s3f.gaps))) +
+psec(‘IV.’, ‘CONCLUSION / EXPERT OPINION’,
+fld(‘Expert Opinion’, d.s4.opinion) +
+fld(‘Root Cause(s)’, d.s4.rootcause) +
+fld(‘Preventability Statement’, d.s4.preventable) +
+pg2(fld(‘Degree of Certainty’, d.s4.certainty), fld(‘Opinion Type’, d.s4.optype)) +
+fld(‘Certification Statement’, d.s4.cert) +
+‘<div class="sig"><div class="sig-line"></div>’ +
+‘<div>’ + (d.consultant || ‘Consultant Name’) + ‘</div>’ +
+(d.title ? ‘<div>’ + d.title + ‘</div>’ : ‘’) +
+(d.firm ? ‘<div>’ + d.firm + ‘</div>’ : ‘’) +
+(d.date ? ‘<div>’ + d.date + ‘</div>’ : ‘’) +
+‘</div>’) +
+(d.citations.length ? psec(‘V.’, ‘CITATIONS / REFERENCES’,
+d.citations.map(function(c) {
+return ‘<div style="margin-bottom:6pt;font-size:11.5pt"><b>[’ + c.num + ‘]</b> ’ + c.text + (c.type ? ’ <em>(’ + c.type + ‘)</em>’ : ‘’) + ‘</div>’;
+}).join(’’)) : ‘’) +
+‘</body></html>’;
+}
+
+/* ── Word (.docx) ────────────────────────────────────────── */
+async function generateWord() {
+if (typeof docx === ‘undefined’) { toast(‘docx library not loaded’, ‘err’); return; }
+toast(‘Building Word document…’);
+try {
+var d = gather();
+var D = docx;
+var NAVY = ‘1a2744’, GOLD = ‘c8a84b’, W = 9360;
+
+```
+function blank() { return new D.Paragraph({ children: [new D.TextRun('')] }); }
+function secHead(n, t) {
+  return new D.Paragraph({
+    children: [new D.TextRun({ text: n + '   ' + t, bold: true, size: 28, color: NAVY, font: 'Arial' })],
+    border: { bottom: { style: D.BorderStyle.THICK, size: 8, color: GOLD } },
+    spacing: { before: 320, after: 180 }
+  });
+}
+function subHead(t) {
+  return new D.Paragraph({
+    children: [new D.TextRun({ text: t, bold: true, size: 22, color: NAVY, font: 'Arial' })],
+    border: { left: { style: D.BorderStyle.THICK, size: 8, color: GOLD } },
+    indent: { left: 180 }, spacing: { before: 220, after: 100 }
+  });
+}
+function lbl(t) {
+  return new D.Paragraph({
+    children: [new D.TextRun({ text: t, bold: true, size: 18, color: '555555', font: 'Arial', allCaps: true })],
+    spacing: { before: 160, after: 50 }
+  });
+}
+function bodyLines(txt) {
+  if (!txt) return [];
+  return txt.split('\n').map(function(l) {
+    return new D.Paragraph({
+      children: [new D.TextRun({ text: l, size: 22, font: 'Times New Roman' })],
+      spacing: { after: 70 }
+    });
+  });
+}
+function fb(label, val) {
+  if (!val) return [];
+  return [lbl(label)].concat(bodyLines(val));
+}
+function mRow(label, val) {
+  var brd = { top: { style: D.BorderStyle.SINGLE, size: 1, color: 'cccccc' }, bottom: { style: D.BorderStyle.SINGLE, size: 1, color: 'cccccc' }, left: { style: D.BorderStyle.SINGLE, size: 1, color: 'cccccc' }, right: { style: D.BorderStyle.SINGLE, size: 1, color: 'cccccc' } };
+  return new D.TableRow({ children: [
+    new D.TableCell({ width: { size: 2800, type: D.WidthType.DXA }, shading: { fill: 'e8ecf5', type: D.ShadingType.CLEAR }, margins: { top: 80, bottom: 80, left: 120, right: 120 }, borders: brd,
+      children: [new D.Paragraph({ children: [new D.TextRun({ text: label, bold: true, size: 20, font: 'Arial' })] })] }),
+    new D.TableCell({ width: { size: 6560, type: D.WidthType.DXA }, margins: { top: 80, bottom: 80, left: 120, right: 120 }, borders: brd,
+      children: [new D.Paragraph({ children: [new D.TextRun({ text: val, size: 20, font: 'Times New Roman' })] })] })
+  ]});
+}
+
+var mRows = [];
+if (d.consultant) mRows.push(mRow('Consultant', d.consultant + (d.title ? ', ' + d.title : '')));
+if (d.firm)       mRows.push(mRow('Consulting Firm', d.firm));
+if (d.date)       mRows.push(mRow('Report Date', d.date));
+if (d.lawfirm)    mRows.push(mRow('Submitted To', d.lawfirm + (d.attorney ? ' — Attn: ' + d.attorney : '')));
+if (d.client)     mRows.push(mRow('Contracting Client', d.client));
+if (d.caseNum)    mRows.push(mRow('Case / Matter No.', d.caseNum));
+if (d.claimant)   mRows.push(mRow('Claimant', d.claimant));
+if (d.incidentDate) mRows.push(mRow('Incident Date', d.incidentDate));
+if (d.location)   mRows.push(mRow('Incident Location', d.location));
+
+var metaTable = mRows.length ? new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [2800, 6560], rows: mRows }) : null;
+
+var ch = [
+  new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: 'EXPERT OPINION REPORT', bold: true, size: 40, color: NAVY, font: 'Arial' })], spacing: { after: 100 } }),
+  new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: 'Occupational Health & Safety Analysis', size: 24, color: '555555', font: 'Arial' })], spacing: { after: 80 } }),
+  new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: 'CONFIDENTIAL — ATTORNEY-CLIENT PRIVILEGE / ATTORNEY WORK PRODUCT', size: 18, color: '888888', font: 'Arial', italics: true })], spacing: { after: 320 } }),
+];
+if (metaTable) { ch.push(metaTable); ch.push(blank()); }
+
+ch = ch.concat(
+  [secHead('I.', 'EXECUTIVE SUMMARY')],
+  bodyLines(d.s1.summary),
+  fb('Date of Expert Engagement', d.s1.engaged),
+  fb('Site Inspection Date(s)', d.s1.inspection),
+  fb('Materials / Documents Reviewed', d.s1.materials),
+  [blank()],
+  [secHead('II.', 'BACKGROUND OF INCIDENT')],
+  bodyLines(d.s2.desc), [blank()],
+  fb('Incident Type', d.s2.type), fb('Injured Party Job Title', d.s2.jobtitle),
+  fb('Years of Experience', d.s2.experience), fb('Supervisor Present', d.s2.supervisor),
+  fb('Witness Accounts', d.s2.witnesses), fb('OSHA / Regulatory Recordkeeping', d.s2.oshaRecord), [blank()],
+  [secHead('III.', 'ANALYSIS OF INCIDENT')],
+  [subHead('A.  Environmental Conditions — Day of Incident')],
+  fb('Weather', d.s3a.weather), fb('Visibility', d.s3a.visibility), fb('Time of Day', d.s3a.time),
+  fb('Lighting', d.s3a.lighting), fb('Temperature / Heat Index', d.s3a.temp), fb('Environmental Analysis', d.s3a.analysis),
+  [subHead('B.  Facility Conditions')],
+  fb('Facility Type', d.s3b.type), fb('Area of Incident', d.s3b.area),
+  fb('Facility Conditions Analysis', d.s3b.analysis), fb('Physical Evidence / Deficiencies', d.s3b.evidence),
+  [subHead('C.  Company Standards / Safety Policies')],
+  fb('Policies Reviewed', d.s3c.policies), fb('Policy Compliance Analysis', d.s3c.compliance), fb('Violations / Deficiencies', d.s3c.violations),
+  [subHead('D.  OSHA Standards')],
+  fb('Applicable OSHA Standards', d.s3d.standards), fb('OSHA Compliance Analysis', d.s3d.analysis), fb('OSHA Citations Issued', d.s3d.citations),
+  [subHead("E.  Equipment / Owner's Manual")],
+  fb('Equipment / Product', d.s3e.equipment), fb('Manufacturer', d.s3e.manufacturer),
+  fb('Model / Serial', d.s3e.model), fb('Year', d.s3e.year),
+  fb("Owner's Manual Reviewed", d.s3e.manual), fb('Equipment Compliance Analysis', d.s3e.analysis),
+  [subHead('F.  Employee Training Records & Certification')],
+  fb('Training Records Reviewed', d.s3f.records), fb('Most Recent Training Date', d.s3f.date),
+  fb('Training Compliance Status', d.s3f.status), fb('Training Analysis', d.s3f.analysis),
+  fb('Training Deficiencies / Gaps', d.s3f.gaps), [blank()],
+  [secHead('IV.', 'CONCLUSION / EXPERT OPINION')],
+  fb('Expert Opinion', d.s4.opinion), [blank()],
+  fb('Root Cause(s)', d.s4.rootcause), fb('Preventability Statement', d.s4.preventable),
+  fb('Degree of Certainty', d.s4.certainty), fb('Opinion Type', d.s4.optype), [blank()],
+  fb('Certification Statement', d.s4.cert),
+  [blank(), blank()],
+  [new D.Paragraph({ border: { bottom: { style: D.BorderStyle.SINGLE, size: 4, color: '333333' } }, children: [new D.TextRun('')], spacing: { after: 70 } })],
+  [new D.Paragraph({ children: [new D.TextRun({ text: d.consultant || '________________________________', size: 22, font: 'Times New Roman' })] })]
+);
+if (d.title) ch.push(new D.Paragraph({ children: [new D.TextRun({ text: d.title, size: 22, font: 'Times New Roman' })] }));
+if (d.firm)  ch.push(new D.Paragraph({ children: [new D.TextRun({ text: d.firm,  size: 22, font: 'Times New Roman' })] }));
+if (d.date)  ch.push(new D.Paragraph({ children: [new D.TextRun({ text: d.date,  size: 22, font: 'Times New Roman' })] }));
+ch.push(blank()); ch.push(blank());
+
+if (d.citations.length) {
+  ch.push(secHead('V.', 'CITATIONS / REFERENCES'));
+  d.citations.forEach(function(c) {
+    ch.push(new D.Paragraph({
+      children: [
+        new D.TextRun({ text: '[' + c.num + ']  ', bold: true, size: 22, font: 'Times New Roman' }),
+        new D.TextRun({ text: c.text + (c.type ? ' (' + c.type + ')' : ''), size: 22, font: 'Times New Roman' })
+      ],
+      spacing: { after: 90 }, indent: { left: 360, hanging: 360 }
+    }));
+  });
+}
+
+var doc = new D.Document({ sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } }, children: ch }] });
+var blob = await D.Packer.toBlob(doc);
+var url  = URL.createObjectURL(blob);
+var a    = document.createElement('a');
+a.href = url;
+a.download = 'OHS_Report_' + (d.claimant || 'Report').replace(/\s+/g, '_') + '.docx';
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+toast('Word document downloaded!', 'ok');
+```
+
+} catch(e) {
+console.error(e);
+toast(’Error: ’ + e.message, ‘err’);
+}
+}
+</script>
+
+</div><!-- /shell -->
+</body>
+</html>
