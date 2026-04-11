@@ -78,10 +78,10 @@ font-size: 15px; font-weight: 700; color: #fff;
 flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hdr-sub {
-font-size: 10px; color: #9ba8c8; margin-top: 1px;
+font-size: 10px; color: #d0daf0; margin-top: 1px;
 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.hdr-btns { display: none; gap: 8px; flex-shrink: 0; }
+.hdr-btns { display: flex; gap: 8px; flex-shrink: 0; }
 .hdr-btn {
 display: inline-flex; align-items: center; gap: 6px;
 padding: 8px 16px; border-radius: 8px; border: none;
@@ -108,7 +108,7 @@ border-bottom: 1px solid rgba(255,255,255,.08);
 .snav-btn {
 flex-shrink: 0;
 background: none; border: none;
-color: #8899bb;
+color: #a4b8d8;
 font-size: 12px; font-weight: 600;
 padding: 10px 14px;
 cursor: pointer;
@@ -153,8 +153,8 @@ display: flex; align-items: center; justify-content: center;
 }
 .sec-title { flex: 1; }
 .sec-title h2 { font-size: 14px; font-weight: 700; color: #fff; }
-.sec-title p  { font-size: 10px; color: #9ba8c8; margin-top: 2px; }
-.sec-chevron  { font-size: 11px; color: #9ba8c8; transition: transform .25s; flex-shrink: 0; }
+.sec-title p  { font-size: 10px; color: #d0daf0; margin-top: 2px; }
+.sec-chevron  { font-size: 11px; color: #d0daf0; transition: transform .25s; flex-shrink: 0; }
 .section-card.open .sec-chevron { transform: rotate(180deg); }
 
 .section-body { display: none; padding: 14px 12px 16px; }
@@ -187,7 +187,7 @@ KEY RULES FOR MOBILE:
   display: block;
   width: 100%;
   min-width: 0;
-  font-family: -apple-system, BlinkMacSystemFont, ‘Segoe UI’, Roboto, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   font-size: 16px;
   color: var(--text);
   background: #fff;
@@ -216,7 +216,7 @@ KEY RULES FOR MOBILE:
   z-index: 2;
   }
   .field select {
-  background-image: url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘10’ height=‘6’%3E%3Cpath fill=’%236b7490’ d=‘M5 6L0 0h10z’/%3E%3C/svg%3E”);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%236b7490' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 13px center;
   padding-right: 34px;
@@ -244,7 +244,7 @@ color: var(--navy); margin-bottom: 12px;
 display: flex; align-items: center; gap: 7px;
 }
 .sub-card h3::before {
-content: ‘’; display: block;
+content: ''; display: block;
 width: 3px; height: 13px;
 background: var(--gold); border-radius: 2px; flex-shrink: 0;
 }
@@ -309,9 +309,9 @@ transition: background .12s;
 }
 .ab-btn:active { background: rgba(255,255,255,.1); }
 .ab-icon { font-size: 21px; line-height: 1; }
-.ab-btn.word  { color: #80aadd; }
-.ab-btn.pdf   { color: #e08878; }
-.ab-btn.clear { color: #8899bb; }
+.ab-btn.word  { color: #90c0f0; }
+.ab-btn.pdf   { color: #f0a898; }
+.ab-btn.clear { color: #a8bcda; }
 .ab-sep { width: 1px; background: rgba(255,255,255,.08); margin: 10px 0; }
 
 /* ─────────────────────────────────────────────
@@ -877,84 +877,84 @@ function buildPrintHTML(d) {
 '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
 '</style></head><body>' +
 
-‘<h1>EXPERT OPINION REPORT</h1>’ +
-‘<div class="sub">Occupational Health & Safety Analysis</div>’ +
-‘<div class="conf">CONFIDENTIAL — ATTORNEY-CLIENT PRIVILEGE / ATTORNEY WORK PRODUCT</div>’ +
-‘<table class="meta">’ +
-(d.consultant ? ‘<tr><td>Consultant</td><td>’ + d.consultant + (d.title ? ‘, ’ + d.title : ‘’) + ‘</td></tr>’ : ‘’) +
-(d.firm ? ‘<tr><td>Consulting Firm</td><td>’ + d.firm + ‘</td></tr>’ : ‘’) +
-(d.date ? ‘<tr><td>Report Date</td><td>’ + d.date + ‘</td></tr>’ : ‘’) +
-(d.lawfirm ? ‘<tr><td>Submitted To</td><td>’ + d.lawfirm + (d.attorney ? ’ — Attn: ’ + d.attorney : ‘’) + ‘</td></tr>’ : ‘’) +
-(d.client ? ‘<tr><td>Contracting Client</td><td>’ + d.client + ‘</td></tr>’ : ‘’) +
-(d.caseNum ? ‘<tr><td>Case / Matter No.</td><td>’ + d.caseNum + ‘</td></tr>’ : ‘’) +
-(d.claimant ? ‘<tr><td>Claimant</td><td>’ + d.claimant + ‘</td></tr>’ : ‘’) +
-(d.incidentDate ? ‘<tr><td>Incident Date</td><td>’ + d.incidentDate + ‘</td></tr>’ : ‘’) +
-(d.location ? ‘<tr><td>Incident Location</td><td>’ + d.location + ‘</td></tr>’ : ‘’) +
-‘</table>’ +
-psec(‘I.’, ‘EXECUTIVE SUMMARY’,
-fld(’’, d.s1.summary) +
-pg2(fld(‘Date of Expert Engagement’, d.s1.engaged), fld(‘Site Inspection Date(s)’, d.s1.inspection)) +
-fld(‘Materials / Documents Reviewed’, d.s1.materials)) +
-psec(‘II.’, ‘BACKGROUND OF INCIDENT’,
-fld(’’, d.s2.desc) +
-pg2(fld(‘Incident Type’, d.s2.type), fld(‘Job Title’, d.s2.jobtitle)) +
-pg2(fld(‘Years of Experience’, d.s2.experience), fld(‘Supervisor Present’, d.s2.supervisor)) +
-fld(‘Witness Accounts’, d.s2.witnesses) +
-fld(‘OSHA / Regulatory Recordkeeping’, d.s2.oshaRecord)) +
-psec(‘III.’, ‘ANALYSIS OF INCIDENT’,
-psub(‘A. Environmental Conditions’,
-pg3(fld(‘Weather’, d.s3a.weather), fld(‘Visibility’, d.s3a.visibility), fld(‘Time of Day’, d.s3a.time)) +
-pg2(fld(‘Lighting’, d.s3a.lighting), fld(‘Temperature / Heat Index’, d.s3a.temp)) +
-fld(‘Environmental Analysis’, d.s3a.analysis)) +
-psub(‘B. Facility Conditions’,
-pg2(fld(‘Facility Type’, d.s3b.type), fld(‘Area of Incident’, d.s3b.area)) +
-fld(‘Facility Conditions Analysis’, d.s3b.analysis) +
-fld(‘Physical Evidence / Deficiencies’, d.s3b.evidence)) +
-psub(‘C. Company Standards / Safety Policies’,
-fld(‘Policies Reviewed’, d.s3c.policies) +
-fld(‘Policy Compliance Analysis’, d.s3c.compliance) +
-fld(‘Specific Violations / Deficiencies’, d.s3c.violations)) +
-psub(‘D. OSHA Standards’,
-fld(‘Applicable OSHA Standards’, d.s3d.standards) +
-fld(‘OSHA Compliance Analysis’, d.s3d.analysis) +
-fld(‘OSHA Citations Issued’, d.s3d.citations)) +
-psub(“E. Equipment / Owner’s Manual”,
-pg2(fld(‘Equipment / Product’, d.s3e.equipment), fld(‘Manufacturer’, d.s3e.manufacturer)) +
-pg2(fld(‘Model / Serial’, d.s3e.model), fld(‘Year’, d.s3e.year)) +
-fld(“Owner’s Manual Reviewed”, d.s3e.manual) +
-fld(‘Equipment Compliance Analysis’, d.s3e.analysis)) +
-psub(‘F. Employee Training Records & Certification’,
-fld(‘Training Records Reviewed’, d.s3f.records) +
-pg2(fld(‘Most Recent Training Date’, d.s3f.date), fld(‘Compliance Status’, d.s3f.status)) +
-fld(‘Training Analysis’, d.s3f.analysis) +
-fld(‘Training Deficiencies / Gaps’, d.s3f.gaps))) +
-psec(‘IV.’, ‘CONCLUSION / EXPERT OPINION’,
-fld(‘Expert Opinion’, d.s4.opinion) +
-fld(‘Root Cause(s)’, d.s4.rootcause) +
-fld(‘Preventability Statement’, d.s4.preventable) +
-pg2(fld(‘Degree of Certainty’, d.s4.certainty), fld(‘Opinion Type’, d.s4.optype)) +
-fld(‘Certification Statement’, d.s4.cert) +
-‘<div class="sig"><div class="sig-line"></div>’ +
-‘<div>’ + (d.consultant || ‘Consultant Name’) + ‘</div>’ +
-(d.title ? ‘<div>’ + d.title + ‘</div>’ : ‘’) +
-(d.firm ? ‘<div>’ + d.firm + ‘</div>’ : ‘’) +
-(d.date ? ‘<div>’ + d.date + ‘</div>’ : ‘’) +
-‘</div>’) +
-(d.citations.length ? psec(‘V.’, ‘CITATIONS / REFERENCES’,
+'<h1>EXPERT OPINION REPORT</h1>' +
+'<div class="sub">Occupational Health & Safety Analysis</div>' +
+'<div class="conf">CONFIDENTIAL — ATTORNEY-CLIENT PRIVILEGE / ATTORNEY WORK PRODUCT</div>' +
+'<table class="meta">' +
+(d.consultant ? '<tr><td>Consultant</td><td>' + d.consultant + (d.title ? ', ' + d.title : '') + '</td></tr>' : '') +
+(d.firm ? '<tr><td>Consulting Firm</td><td>' + d.firm + '</td></tr>' : '') +
+(d.date ? '<tr><td>Report Date</td><td>' + d.date + '</td></tr>' : '') +
+(d.lawfirm ? '<tr><td>Submitted To</td><td>' + d.lawfirm + (d.attorney ? ' — Attn: ' + d.attorney : '') + '</td></tr>' : '') +
+(d.client ? '<tr><td>Contracting Client</td><td>' + d.client + '</td></tr>' : '') +
+(d.caseNum ? '<tr><td>Case / Matter No.</td><td>' + d.caseNum + '</td></tr>' : '') +
+(d.claimant ? '<tr><td>Claimant</td><td>' + d.claimant + '</td></tr>' : '') +
+(d.incidentDate ? '<tr><td>Incident Date</td><td>' + d.incidentDate + '</td></tr>' : '') +
+(d.location ? '<tr><td>Incident Location</td><td>' + d.location + '</td></tr>' : '') +
+'</table>' +
+psec('I.', 'EXECUTIVE SUMMARY',
+fld('', d.s1.summary) +
+pg2(fld('Date of Expert Engagement', d.s1.engaged), fld('Site Inspection Date(s)', d.s1.inspection)) +
+fld('Materials / Documents Reviewed', d.s1.materials)) +
+psec('II.', 'BACKGROUND OF INCIDENT',
+fld('', d.s2.desc) +
+pg2(fld('Incident Type', d.s2.type), fld('Job Title', d.s2.jobtitle)) +
+pg2(fld('Years of Experience', d.s2.experience), fld('Supervisor Present', d.s2.supervisor)) +
+fld('Witness Accounts', d.s2.witnesses) +
+fld('OSHA / Regulatory Recordkeeping', d.s2.oshaRecord)) +
+psec('III.', 'ANALYSIS OF INCIDENT',
+psub('A. Environmental Conditions',
+pg3(fld('Weather', d.s3a.weather), fld('Visibility', d.s3a.visibility), fld('Time of Day', d.s3a.time)) +
+pg2(fld('Lighting', d.s3a.lighting), fld('Temperature / Heat Index', d.s3a.temp)) +
+fld('Environmental Analysis', d.s3a.analysis)) +
+psub('B. Facility Conditions',
+pg2(fld('Facility Type', d.s3b.type), fld('Area of Incident', d.s3b.area)) +
+fld('Facility Conditions Analysis', d.s3b.analysis) +
+fld('Physical Evidence / Deficiencies', d.s3b.evidence)) +
+psub('C. Company Standards / Safety Policies',
+fld('Policies Reviewed', d.s3c.policies) +
+fld('Policy Compliance Analysis', d.s3c.compliance) +
+fld('Specific Violations / Deficiencies', d.s3c.violations)) +
+psub('D. OSHA Standards',
+fld('Applicable OSHA Standards', d.s3d.standards) +
+fld('OSHA Compliance Analysis', d.s3d.analysis) +
+fld('OSHA Citations Issued', d.s3d.citations)) +
+psub("E. Equipment / Owner's Manual",
+pg2(fld('Equipment / Product', d.s3e.equipment), fld('Manufacturer', d.s3e.manufacturer)) +
+pg2(fld('Model / Serial', d.s3e.model), fld('Year', d.s3e.year)) +
+fld("Owner's Manual Reviewed", d.s3e.manual) +
+fld('Equipment Compliance Analysis', d.s3e.analysis)) +
+psub('F. Employee Training Records & Certification',
+fld('Training Records Reviewed', d.s3f.records) +
+pg2(fld('Most Recent Training Date', d.s3f.date), fld('Compliance Status', d.s3f.status)) +
+fld('Training Analysis', d.s3f.analysis) +
+fld('Training Deficiencies / Gaps', d.s3f.gaps))) +
+psec('IV.', 'CONCLUSION / EXPERT OPINION',
+fld('Expert Opinion', d.s4.opinion) +
+fld('Root Cause(s)', d.s4.rootcause) +
+fld('Preventability Statement', d.s4.preventable) +
+pg2(fld('Degree of Certainty', d.s4.certainty), fld('Opinion Type', d.s4.optype)) +
+fld('Certification Statement', d.s4.cert) +
+'<div class="sig"><div class="sig-line"></div>' +
+'<div>' + (d.consultant || 'Consultant Name') + '</div>' +
+(d.title ? '<div>' + d.title + '</div>' : '') +
+(d.firm ? '<div>' + d.firm + '</div>' : '') +
+(d.date ? '<div>' + d.date + '</div>' : '') +
+'</div>') +
+(d.citations.length ? psec('V.', 'CITATIONS / REFERENCES',
 d.citations.map(function(c) {
-return ‘<div style="margin-bottom:6pt;font-size:11.5pt"><b>[’ + c.num + ‘]</b> ’ + c.text + (c.type ? ’ <em>(’ + c.type + ‘)</em>’ : ‘’) + ‘</div>’;
-}).join(’’)) : ‘’) +
-‘</body></html>’;
+return '<div style="margin-bottom:6pt;font-size:11.5pt"><b>[' + c.num + ']</b> ' + c.text + (c.type ? ' <em>(' + c.type + ')</em>' : '') + '</div>';
+}).join('')) : '') +
+'</body></html>';
 }
 
 /* ── Word (.docx) ────────────────────────────────────────── */
 async function generateWord() {
-if (typeof docx === ‘undefined’) { toast(‘docx library not loaded’, ‘err’); return; }
-toast(‘Building Word document…’);
+if (typeof docx === 'undefined') { toast('docx library not loaded', 'err'); return; }
+toast('Building Word document…');
 try {
 var d = gather();
 var D = docx;
-var NAVY = ‘1a2744’, GOLD = ‘c8a84b’, W = 9360;
+var NAVY = '1a2744', GOLD = 'c8a84b', W = 9360;
 
 function blank() { return new D.Paragraph({ children: [new D.TextRun('')] }); }
 function secHead(n, t) {
@@ -1092,7 +1092,7 @@ toast('Word document downloaded!', 'ok');
 
 } catch(e) {
 console.error(e);
-toast(’Error: ’ + e.message, ‘err’);
+toast('Error: ' + e.message, 'err');
 }
 }
 </script>
